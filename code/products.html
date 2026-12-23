@@ -101,17 +101,17 @@
             <div class="footer-col">
                 <h4>Solutions</h4>
                 <ul>
-                    <li><a href="#">Creator Gear</a></li>
-                    <li><a href="#">Outdoor & Expeditions</a></li>
-                    <li><a href="#">Enterprise Fleets</a></li>
+                    <li><a href="products.html?q=camera">Creator Gear</a></li>
+                    <li><a href="products.html?q=outdoor">Outdoor & Expeditions</a></li>
+                    <li><a href="pricing.html#enterprise">Enterprise Fleets</a></li>
                 </ul>
             </div>
             <div class="footer-col">
                 <h4>Trust & Safety</h4>
                 <ul>
-                    <li><a href="#">Damage Coverage</a></li>
-                    <li><a href="#">OTP Verification</a></li>
-                    <li><a href="#">24/7 AI Concierge</a></li>
+                    <li><a href="pricing.html#plans">Damage Coverage</a></li>
+                    <li><a href="index.html#otp-security">OTP Verification</a></li>
+                    <li><a href="#ai-chat-btn" id="footer-ai-chat-link">24/7 AI Concierge</a></li>
                 </ul>
             </div>
         </div>
@@ -160,13 +160,24 @@
             // AI Search Filter Logic
             const urlParams = new URLSearchParams(window.location.search);
             const query = urlParams.get('q');
+            if (urlParams.get('chat') === 'open') {
+                document.getElementById('ai-chat-window').style.display = 'flex';
+            }
             
             if (query) {
                 const lowerQ = query.toLowerCase();
-                products = products.filter(p => 
-                    p.name.toLowerCase().includes(lowerQ) || 
-                    (p.category && p.category.toLowerCase().includes(lowerQ))
-                );
+                const searchAliases = {
+                    camping: ['camp', 'campfire', 'glamping', 'tent', 'outdoor'],
+                    outdoor: ['outdoor', 'camp', 'campfire', 'glamping', 'tent', 'canoe', 'sauna'],
+                    outdoors: ['outdoor', 'camp', 'campfire', 'glamping', 'tent', 'canoe', 'sauna'],
+                    creator: ['camera', 'cinema', 'video', 'fx3'],
+                    camera: ['camera', 'cinema', 'video', 'lens', 'fx3']
+                };
+                const terms = searchAliases[lowerQ] || [lowerQ];
+                products = products.filter(p => {
+                    const haystack = `${p.name || ''} ${p.category || ''} ${p.description || ''}`.toLowerCase();
+                    return terms.some(term => haystack.includes(term));
+                });
                 
                 // Show AI results header
                 const subtitle = document.querySelector('.section-subtitle');
@@ -182,7 +193,7 @@
                     <div style="grid-column: 1/-1; text-align: center; padding: 60px 20px; background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-lg);">
                         <div style="font-size: 2.5rem; margin-bottom: 15px;">🔍</div>
                         <h3 style="font-size: 1.4rem; font-weight: 700; margin-bottom: 8px;">No Matching Equipment Found</h3>
-                        <p style="color: var(--text-muted); margin-bottom: 20px;">Try searching for "camera", "camping", or "bike".</p>
+                        <p style="color: var(--text-muted); margin-bottom: 20px;">Try searching for "camera", "camping", "outdoor", or "canoe".</p>
                         <a href="products.html" class="btn btn-secondary">Clear Filter & View All</a>
                     </div>
                 `;
@@ -191,23 +202,26 @@
 
             grid.innerHTML = products.map(p => {
                 const icon = getIconForCategory(p.category || '', p.name);
+                const price = Number(p.price ?? p.dailyRate ?? 0);
+                const stock = p.stock ?? p.availableUnits ?? p.stockCount ?? 0;
+                const desc = p.description || 'Inspected & certified for professional and recreational use.';
                 return `
                     <div class="product-card">
                         <div class="card-top">
                             <span class="product-tag">${p.category || 'Rental Item'}</span>
-                            <span class="stock-status">${p.stock} Available</span>
+                            <span class="stock-status">${stock} Available</span>
                         </div>
                         <div class="card-icon">${icon}</div>
                         <div class="product-info">
                             <h3>${p.name}</h3>
-                            <p>Inspected & certified for professional and recreational use.</p>
+                            <p>${desc}</p>
                         </div>
                         <div class="card-bottom">
                             <div class="price-box">
-                                <span class="price-val">₹${p.price.toLocaleString()}</span>
+                                <span class="price-val">₹${price.toLocaleString()}</span>
                                 <span class="price-sub">per day</span>
                             </div>
-                            <button class="btn btn-primary" onclick="addToCart('${p.id}', '${p.name.replace(/'/g, "\\'")}', ${p.price})" style="padding: 0.55rem 1.1rem;">
+                            <button class="btn btn-primary" onclick="addToCart(this, '${p.id}', '${p.name.replace(/'/g, "\\'")}', ${price})" style="padding: 0.55rem 1.1rem;">
                                 Add to Cart +
                             </button>
                         </div>
@@ -217,11 +231,10 @@
         });
 
         let cart = [];
-        window.addToCart = (id, name, price) => {
+        window.addToCart = (btn, id, name, price) => {
             cart.push({ productId: id, name, price, quantity: 1 });
             document.getElementById('cart-count').innerText = cart.length;
             
-            const btn = event.target;
             const originalText = btn.innerText;
             btn.innerText = 'Added ✓';
             btn.style.background = '#10b981';
@@ -256,6 +269,13 @@
         document.getElementById('ai-chat-btn').addEventListener('click', () => {
             document.getElementById('ai-chat-window').style.display = 'flex';
         });
+        const footerAiLink = document.getElementById('footer-ai-chat-link');
+        if (footerAiLink) {
+            footerAiLink.addEventListener('click', (e) => {
+                e.preventDefault();
+                document.getElementById('ai-chat-window').style.display = 'flex';
+            });
+        }
         document.getElementById('close-chat').addEventListener('click', () => {
             document.getElementById('ai-chat-window').style.display = 'none';
         });

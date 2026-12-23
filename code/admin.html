@@ -60,7 +60,7 @@
             </div>
             <div style="margin-top: 1.5rem; display: flex; gap: 1rem; flex-wrap: wrap;">
                 <button class="btn btn-secondary" onclick="alert('Exporting verified accounting statement to PDF...')">Export Statement (PDF)</button>
-                <button class="btn btn-secondary" onclick="alert('Exporting rental ledger to CSV...')">Export CSV Ledger</button>
+                <a href="/api/admin/reports/export-csv" class="btn btn-secondary">Export CSV Ledger</a>
             </div>
         </div>
 
@@ -116,17 +116,17 @@
             <div class="footer-col">
                 <h4>Solutions</h4>
                 <ul>
-                    <li><a href="#">Creator Gear</a></li>
-                    <li><a href="#">Outdoor & Expeditions</a></li>
-                    <li><a href="#">Enterprise Fleets</a></li>
+                    <li><a href="products.html?q=camera">Creator Gear</a></li>
+                    <li><a href="products.html?q=outdoor">Outdoor & Expeditions</a></li>
+                    <li><a href="pricing.html#enterprise">Enterprise Fleets</a></li>
                 </ul>
             </div>
             <div class="footer-col">
                 <h4>Trust & Safety</h4>
                 <ul>
-                    <li><a href="#">Damage Coverage</a></li>
-                    <li><a href="#">OTP Verification</a></li>
-                    <li><a href="#">24/7 AI Concierge</a></li>
+                    <li><a href="pricing.html#plans">Damage Coverage</a></li>
+                    <li><a href="index.html#otp-security">OTP Verification</a></li>
+                    <li><a href="products.html?chat=open">24/7 AI Concierge</a></li>
                 </ul>
             </div>
         </div>
@@ -158,11 +158,12 @@
                 const stock = document.getElementById('p-stock').value;
                 const category = document.getElementById('p-category').value;
 
-                await fetch('/api/admin/products', {
+                const createRes = await fetch('/api/admin/products', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ name, price, stock, category })
                 });
+                if (!createRes.ok) return;
 
                 const msg = document.getElementById('admin-msg');
                 msg.style.display = 'block';
@@ -172,6 +173,8 @@
                 // Refresh stats
                 const res = await fetch('/api/admin/stats');
                 const stats = await res.json();
+                document.getElementById('admin-revenue').innerText = '₹' + stats.totalRevenue.toLocaleString();
+                document.getElementById('admin-rentals').innerText = `${stats.activeRentals} Units`;
                 document.getElementById('admin-total-products').innerText = `${stats.totalProducts} Items`;
             });
         });
