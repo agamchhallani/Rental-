@@ -225,47 +225,7 @@ const OrderSchema = new mongoose.Schema({
 
 ---
 
-## 6. Complete API Route Matrix
-
-| Endpoint | Method | Purpose | Problem Statement Mapping |
-| :--- | :---: | :--- | :--- |
-| `/api/products` | `GET` | Fetches all rentable gear with multi-unit rates and stock. | Requirement 1 |
-| `/api/products/check-availability` | `POST` | Validates date ranges and 4-hour maintenance buffers. | Requirement 1 & 2 |
-| `/api/quotations/create` | `POST` | Computes dynamic quote with duration discounts. | Requirement 2 & 5 |
-| `/api/payments/create-order` | `POST` | Generates Razorpay UPI order in paise. | Requirement 3 & 4 |
-| `/api/payments/verify` | `POST` | Verifies cryptographic signature & locks reservation. | Requirement 3 & 4 |
-| `/api/orders/:id/pickup-handover`| `POST` | 1-Click pickup dispatch: `CONFIRMED` ➔ `PICKED_UP`. | Requirement 3 |
-| `/api/cron/check-notifications` | `GET` | Automated cron checking orders $N$ days before return. | Requirement 3 |
-| `/api/orders/:id/return-inspection`| `POST` | Condition inspection, penalty auto-calc & stock restore. | Requirement 3, 4, 6 |
-| `/api/ai/chat` | `POST` | Google Gemini 1.5 Flash conversational assistant. | GenAI Enhancement |
-| `/api/admin/reports/export-csv` | `GET` | Streams RFC-4180 compliant CSV ledger export. | Requirement 7 |
-
----
-
-## 7. Environment Setup (`.env`)
-
-```env
-# Application Port
-PORT=3000
-
-# MongoDB Atlas URI (Free M0 Tier)
-MONGODB_URI=mongodb+srv://<username>:<password>@cluster0.xxxxx.mongodb.net/rental_platform?retryWrites=true&w=majority
-
-# Razorpay UPI Sandbox
-RAZORPAY_KEY_ID=rzp_test_YourKeyIdHere
-RAZORPAY_KEY_SECRET=YourKeySecretHere
-
-# Google Gemini API
-GEMINI_API_KEY=AIzaSyYourGeminiApiKeyHere
-
-# System Rule Settings
-NOTIFICATION_LEAD_TIME_DAYS=2
-MAINTENANCE_BUFFER_HOURS=4
-```
-
----
-
-## 8. Verification & Evaluator Testing Checklist
+## 6. Verification & Evaluator Testing Checklist
 
 - [x] **Catalog & Multi-Unit Pricing**: View items, change duration slider from 1 to 14 days, observe 10%, 18%, and 25% discount recalculations.
 - [x] **AI Concierge**: Type *"I need camping gear under ₹5000"* and verify Gemini recommends the Luxury Canvas Yurt with pricing details.
